@@ -54,8 +54,19 @@ mainmenu_quit = mainmenu_quitClass([screen.get_size()[0]/2, screen.get_size()[1]
 
 
 # first screen stuff
-firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to quit", True, "black")
+firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return", True, "black")
 #
+
+
+
+# main screen stuff
+mainscreen_background_original = pygame.image.load("assets/backgrounds/NWK5_background_2(1).png").convert_alpha()
+msbgoScale = 1#screen.get_width()/mainscreen_background_original.get_width()
+mainscreen_background_surf = mainscreen_background_original.subsurface(mainscreen_background_original.get_bounding_rect()).copy()
+mainscreen_background_rect = mainscreen_background_surf.get_rect(bottomright=[s+i for i, s in enumerate(screen.get_size())])
+if False:
+	# for testing:
+	mainscreen_background_rect = [0, 0]
 
 
 
@@ -84,7 +95,7 @@ while True:
 		elif gamestate == 1:
 
 			if event.type == pygame.KEYDOWN and event.key == pygame.K_q:
-				pygame.event.post(pygame.event.Event(pygame.QUIT))
+				gamestate = 0
 
 
 
@@ -113,6 +124,7 @@ while True:
 
 
 	if gamestate == 1:
+		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 		screen.blit(firstScreen_quitText, firstScreen_quitText.get_rect(bottomright=[round(s-10) for s in screen.get_size()]))
 
 
