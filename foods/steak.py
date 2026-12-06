@@ -1,4 +1,4 @@
-from a_Base import baseFoodClass
+from foods.a_Base import baseFoodClass
 
 stats = {}
 
