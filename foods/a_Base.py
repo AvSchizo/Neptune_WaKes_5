@@ -1,4 +1,4 @@
-class foodClass():
+class baseFoodClass():
 
 	def __init__(self, diffStats={"timescaling": 1.25,}):
 

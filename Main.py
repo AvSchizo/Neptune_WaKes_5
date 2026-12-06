@@ -7,7 +7,7 @@ pygame.init()
 # import foods
 foods = {}
 ## steak
-from foods.a_Base import foodClass
+from foods.steak import foodClass
 foods["steak"] = foodClass
 
 
