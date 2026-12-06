@@ -7,3 +7,4 @@ dist
 Main.spec
 test.spec
 foods/__pycache__
+buttons/__pycache__
