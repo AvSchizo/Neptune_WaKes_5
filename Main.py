@@ -22,18 +22,18 @@ gamestate = 0
 
 
 
-screen = pygame.Surface([1920, 1080])
-window = pygame.display.set_mode(screen.get_size(), pygame.FULLSCREEN | pygame.SCALED)
+screen = pygame.display.set_mode([1920, 1080], pygame.FULLSCREEN | pygame.SCALED)
 clock = pygame.time.Clock()
 fonts = {
-	"mainmenu_title": pygame.font.Font(None, 36),
-	"mainmenu_quitText": pygame.font.Font("fonts/LinuxLibertineCapitals-YOpa.ttf", 36),
+	"mainmenu_title": pygame.font.Font("assets/fonts/SankofaDisplay-Regular.ttf", 200),
+	"mainmenu_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 36),
 }
 
 
 
 
 # main menu stuff
+mainmenu_title = fonts["mainmenu_title"].render("Neptune WaKes 5", True, "blue")
 mainmenu_quitText = fonts["mainmenu_quitText"].render("press Q to quit", True, "black")
 
 
@@ -69,13 +69,13 @@ while True:
 
 	screen.fill("lavender")
 
+	screen.blit(mainmenu_title, mainmenu_title.get_rect(center=[screen.get_width()/2, 200]))
 	screen.blit(mainmenu_quitText, mainmenu_quitText.get_rect(bottomright=[round(s-10) for s in screen.get_size()]))
 
 
 
 
 
-	window.blit(screen, (0, 0))
 
 	pygame.display.update()
 
