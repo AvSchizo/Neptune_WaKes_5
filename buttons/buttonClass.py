@@ -7,8 +7,9 @@ class buttonClass():
 		self.packs = []
 
 		for big in stuffs:
-			surf = pygame.Surface(big[1])
-			surf.fill(big[0])
+			surf = pygame.Surface(big[1], pygame.SRCALPHA)
+			if big[0] != None:
+				surf.fill(big[0])
 			self.packs.append([surf, big[2]])
 
 

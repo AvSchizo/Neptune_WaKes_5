@@ -2,6 +2,10 @@ import pygame
 pygame.init()
 
 
+from math import pi, degrees, radians, atan, sin, cos
+
+
+
 
 from pointOnButton import pointOnButton
 
@@ -32,8 +36,9 @@ screen = pygame.display.set_mode([1920, 1080], pygame.FULLSCREEN | pygame.SCALED
 clock = pygame.time.Clock()
 fonts = {
 	"mainmenu_title": pygame.font.Font("assets/fonts/SankofaDisplay-Regular.ttf", 200),
-	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 36),
 	"mainmenu_start": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
+	"firstScreen_continue": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
+	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 36),
 }
 
 
@@ -42,18 +47,28 @@ fonts = {
 # main menu stuff
 mainmenu_title = fonts["mainmenu_title"].render("Neptune WaKes 5", True, "blue")
 
+mainmenu_buttonDist = 400
+
 ## start button
 from buttons.mainmenu_startClass import mainmenu_startClass
-mainmenu_start = mainmenu_startClass([screen.get_size()[0]/2, screen.get_size()[1]/2], fonts["mainmenu_start"])
+mainmenu_start = mainmenu_startClass([screen.get_size()[0]/2+cos(radians(90+60))*mainmenu_buttonDist, 840-sin(radians(90+60))*mainmenu_buttonDist], fonts["mainmenu_start"])
 
 ## quit button
 from buttons.mainmenu_quitClass import mainmenu_quitClass
-mainmenu_quit = mainmenu_quitClass([screen.get_size()[0]/2, screen.get_size()[1]/2+150], fonts["mainmenu_start"])
+mainmenu_quit = mainmenu_quitClass([screen.get_size()[0]/2+cos(radians(90-60))*mainmenu_buttonDist, 840-sin(radians(90-60))*mainmenu_buttonDist], fonts["mainmenu_start"])
+
+## grill knob
+mainmenu_knob_original = pygame.image.load("assets/grillknob.png").convert_alpha()
+mainmenu_knob_surf = mainmenu_knob_original.subsurface(mainmenu_knob_original.get_bounding_rect())
+mainmenu_knob_angle = 0
 #
 
 
 
 # first screen stuff
+from buttons.firstScreen_continueClass import firstScreen_continueClass
+firstScreen_continue = firstScreen_continueClass([s/2 for s in screen.get_size()], fonts["firstScreen_continue"])
+
 firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return", True, "black")
 #
 
@@ -94,8 +109,35 @@ while True:
 
 		elif gamestate == 1:
 
+			if event.type == pygame.MOUSEBUTTONDOWN:
+				if pointOnButton(event.pos, firstScreen_continue):
+					gamestate = 2
+
 			if event.type == pygame.KEYDOWN and event.key == pygame.K_q:
 				gamestate = 0
+
+
+
+
+
+
+	# brain
+
+	if gamestate == 0:
+		mousePos = pygame.mouse.get_pos()
+
+		if pointOnButton(mousePos, mainmenu_start):
+			mainmenu_knob_angle = 60
+		if pointOnButton(mousePos, mainmenu_quit):
+			mainmenu_knob_angle = -60
+
+
+
+
+
+
+
+
 
 
 
@@ -118,14 +160,22 @@ while True:
 
 		screen.blit(mainmenu_title, mainmenu_title.get_rect(center=[screen.get_width()/2, 200]))
 
+		mmkr = pygame.transform.rotate(mainmenu_knob_surf, mainmenu_knob_angle)
+		screen.blit(mmkr, mmkr.get_rect(center=[screen.get_width()/2, 840]))
+
 		mainmenu_start.draw(screen)
 		mainmenu_quit.draw(screen)
 
 
 
 	if gamestate == 1:
-		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
+		firstScreen_continue.draw(screen)
 		screen.blit(firstScreen_quitText, firstScreen_quitText.get_rect(bottomright=[round(s-10) for s in screen.get_size()]))
+
+
+
+	if gamestate == 2:
+		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 
 
 

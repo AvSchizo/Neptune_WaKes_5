@@ -1,8 +1,7 @@
 from buttons.buttonClass import buttonClass
 
 stuffs = [
-	["pink", [300, 100], [0, 0]],
-	[(255, 150, 150), [280, 80], [0, 0]],
+	[[0]*4, [120, 60], [0, 0]],
 ]
 
 class mainmenu_quitClass(buttonClass):
