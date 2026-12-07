@@ -38,7 +38,7 @@ fonts = {
 	"mainmenu_title": pygame.font.Font("assets/fonts/SankofaDisplay-Regular.ttf", 200),
 	"mainmenu_start": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"firstScreen_continue": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
-	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 36),
+	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 }
 
 
@@ -69,9 +69,9 @@ mainmenu_knob_angle = 0
 
 # first screen stuff
 from buttons.firstScreen_continueClass import firstScreen_continueClass
-firstScreen_continue = firstScreen_continueClass([s/2 for s in screen.get_size()], fonts["firstScreen_continue"])
+firstScreen_continue = firstScreen_continueClass([s/2+(i*35) for i, s in enumerate(screen.get_size())], fonts["firstScreen_continue"])
 
-firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return", True, "black")
+firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return", True, (255, 255, 255))
 #
 
 
@@ -102,7 +102,7 @@ while True:
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_start):
-					gamestate = 1
+					gamestate = 2
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_quit):
@@ -117,6 +117,14 @@ while True:
 
 			if event.type == pygame.KEYDOWN and event.key == pygame.K_q:
 				gamestate = 0
+
+
+		elif gamestate == 2:
+
+			if event.type == pygame.KEYDOWN:
+
+				if event.key == pygame.K_ESCAPE:
+					gamestate = 0
 
 
 
@@ -173,6 +181,9 @@ while True:
 
 
 	if gamestate == 1:
+
+		screen.blit(mainmenu_background, mainmenu_background.get_rect(center=[s/2 for s in screen.get_size()]))
+
 		firstScreen_continue.draw(screen)
 		screen.blit(firstScreen_quitText, firstScreen_quitText.get_rect(bottomright=[round(s-10) for s in screen.get_size()]))
 

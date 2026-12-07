@@ -12,4 +12,4 @@ class firstScreen_continueClass(buttonClass):
 
 		self.pos = pos
 
-		self.packs.append([font.render("CONTINUE?", True, "black"), [0, 0]])
+		self.packs.append([font.render("U SURE?", True, "black"), [0, 0]])
