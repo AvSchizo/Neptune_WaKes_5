@@ -11,4 +11,4 @@ class mainmenu_startClass(buttonClass):
 
 		self.pos = pos
 
-		self.packs.append([font.render("START", True, "black"), [0, 0]])
+		self.packs.append([font.render("START", True, "orange"), [0, 0]])

@@ -45,6 +45,8 @@ fonts = {
 
 
 # main menu stuff
+mainmenu_background = pygame.transform.scale(pygame.image.load("assets/backgrounds/MainMenu.jpg").convert_alpha(), [800*2.4, 533*2.4])
+
 mainmenu_title = fonts["mainmenu_title"].render("Neptune WaKes 5", True, "blue")
 
 mainmenu_buttonDist = 400
@@ -157,6 +159,8 @@ while True:
 
 	# main menu
 	if gamestate == 0:
+
+		screen.blit(mainmenu_background, mainmenu_background.get_rect(center=[s/2 for s in screen.get_size()]))
 
 		screen.blit(mainmenu_title, mainmenu_title.get_rect(center=[screen.get_width()/2, 200]))
 

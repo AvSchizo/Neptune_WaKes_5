@@ -11,4 +11,4 @@ class mainmenu_quitClass(buttonClass):
 
 		self.pos = pos
 
-		self.packs.append([font.render("QUIT", True, "black"), [0, 0]])
+		self.packs.append([font.render("QUIT", True, "orange"), [0, 0]])
