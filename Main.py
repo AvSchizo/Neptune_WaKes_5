@@ -85,6 +85,13 @@ if False:
 	# for testing:
 	mainscreen_background_rect = [0, 0]
 
+mainscreen_background_upped = 0
+mainscreen_background_maxUpped = 1760
+mainscreen_background_moveDist = 80
+
+goinup = False
+goindown = False
+
 
 
 
@@ -132,14 +139,37 @@ while True:
 
 
 	# brain
+	mousePos = pygame.mouse.get_pos()
+	keysPressed = pygame.key.get_pressed()
+
 
 	if gamestate == 0:
-		mousePos = pygame.mouse.get_pos()
 
 		if pointOnButton(mousePos, mainmenu_start):
 			mainmenu_knob_angle = 60
 		if pointOnButton(mousePos, mainmenu_quit):
 			mainmenu_knob_angle = -60
+
+
+
+	elif gamestate == 2:
+
+		wherewant = mainscreen_background_maxUpped
+		whereare = mainscreen_background_upped*mainscreen_background_moveDist
+
+		if wherewant-whereare > mainscreen_background_moveDist and keysPressed[pygame.K_SPACE]:
+			mainscreen_background_rect.bottom += mainscreen_background_moveDist
+			mainscreen_background_upped += 1
+		elif wherewant-(mainscreen_background_rect.bottom-1081) > 0 and keysPressed[pygame.K_SPACE]:
+			mainscreen_background_rect.bottom += wherewant-whereare
+
+		if mainscreen_background_upped > 0 and not keysPressed[pygame.K_SPACE]:
+			mainscreen_background_rect.bottom -= mainscreen_background_moveDist
+			mainscreen_background_upped -= 1
+
+		# make sure background back to where it supposed to be
+		if mainscreen_background_upped == 0 and mainscreen_background_rect.bottom != 1081:
+			mainscreen_background_rect.bottom = 1081
 
 
 
@@ -191,6 +221,7 @@ while True:
 
 	if gamestate == 2:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
+
 
 
 
