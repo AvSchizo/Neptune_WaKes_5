@@ -107,8 +107,7 @@ mainscreen_background_upped = 0
 mainscreen_background_maxUpped = 1760
 mainscreen_background_moveDist = 80
 
-goinup = False
-goindown = False
+
 
 
 
@@ -245,8 +244,8 @@ while True:
 
 
 
-	screen.blit(fps_back, [0]*2)
-	screen.blit(fps_num, [0]*2)
+	# screen.blit(fps_back, [0]*2)
+	# screen.blit(fps_num, [0]*2)
 
 
 	pygame.display.update()
