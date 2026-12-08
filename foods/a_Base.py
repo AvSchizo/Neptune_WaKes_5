@@ -11,7 +11,7 @@ class baseFoodClass():
 			"cookPenalty": 1,
 			"timePenalty": 1,
 
-			# on a scale of 0 to 301, goes from 0's RGB (0 to 1 scale) at (1, 0, 0), to 50's (.5, .5, 0), to 100's (0, 1, 0) etc.
+			# on a scale of 0 to 30, goes from 0's RGB (0 to 1 scale) at (1, 0, 0), to 50's (.5, .5, 0), to 100's (0, 1, 0) etc.
 			"color": 0,
 
 			# progress increase by max(cooktime-colorDiff, 0)*cookScale

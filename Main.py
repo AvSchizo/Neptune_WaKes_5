@@ -1,6 +1,8 @@
 import pygame
 pygame.init()
 
+from copy import deepcopy
+
 
 from math import pi, degrees, radians, atan, sin, cos
 
@@ -22,9 +24,17 @@ foods["steak"] = foodClass
 
 
 
+_ = []
+for i in range(150):
+	pass
+
+
+
 
 # 0: mainmenu
 gamestate = 0
+
+
 
 
 
@@ -40,6 +50,14 @@ fonts = {
 	"firstScreen_continue": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 }
+
+
+
+
+
+fps_back = pygame.Surface([40, 10])
+fps_back.fill("black")
+fps_num = fonts["firstScreen_continue"].render(str(0), True, "white")
 
 
 
@@ -227,7 +245,10 @@ while True:
 
 
 
+	screen.blit(fps_back, [0]*2)
+	screen.blit(fps_num, [0]*2)
 
 
 	pygame.display.update()
-	clock.tick(60)
+	dt = clock.tick(60)
+	fps_num = fonts["firstScreen_continue"].render(str(int(1000/dt)), True, "white")
