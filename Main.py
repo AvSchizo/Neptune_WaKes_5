@@ -3,8 +3,10 @@ pygame.init()
 
 from copy import deepcopy
 
+import random
 
-from math import pi, degrees, radians, atan, sin, cos
+
+from math import pi, degrees, radians, atan, sin, cos, sqrt, ceil
 
 
 
@@ -24,9 +26,32 @@ foods["steak"] = foodClass
 
 
 
-_ = []
-for i in range(150):
-	pass
+
+def findIndex(item, l):
+	for i, e in enumerate(l):
+		if item == e:
+			return i
+
+
+
+from grilltopColors import grilltopColors
+def updateGrilltopColor():
+	top = pygame.Surface([140, 90], pygame.SRCALPHA)
+	for x in range(140):
+		for y in range(90):
+
+
+			distances = []
+			for s in hotspots:
+				dx = (s[0]-x)
+				dy = (s[1]-y)
+				# makes sure heat is between 0 and 30
+				distances.append(max(0, min(30, s[2]-int(sqrt(dx**2+dy**2)/s[3]) )))
+			avheat = max(0, min(30, int(sum(distances)) ))
+			top.set_at([x, y], grilltopColors[avheat])
+	top = pygame.transform.scale(top, [1400, 900])
+	return top
+
 
 
 
@@ -49,6 +74,7 @@ fonts = {
 	"mainmenu_start": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"firstScreen_continue": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
+	"neptunesdiag1": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 }
 
 
@@ -85,6 +111,9 @@ mainmenu_knob_angle = 0
 
 
 
+
+
+
 # first screen stuff
 from buttons.firstScreen_continueClass import firstScreen_continueClass
 firstScreen_continue = firstScreen_continueClass([s/2+(i*35) for i, s in enumerate(screen.get_size())], fonts["firstScreen_continue"])
@@ -94,7 +123,28 @@ firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return",
 
 
 
+
+
+
 # main screen stuff
+## grid size is [0-139, 0-89]
+hotspots = [
+	# x, y, heat, distance divisor, direction, movespeed
+]
+for i in range(30):
+	hotspots.append([random.randint(0, 139), random.randint(0, 89), 10, 2, random.randint(0, 7), 2])
+directionmagnitudes = [
+	[1, 0],
+	[1, 1],
+	[0, 1],
+	[-1, 1],
+	[-1, 0],
+	[-1, -1],
+	[0, -1],
+	[1, -1]
+]
+grilltop = updateGrilltopColor()
+
 mainscreen_background_original = pygame.image.load("assets/backgrounds/NWK5_background_2(1).png").convert_alpha()
 msbgoScale = 1#screen.get_width()/mainscreen_background_original.get_width()
 mainscreen_background_surf = mainscreen_background_original.subsurface(mainscreen_background_original.get_bounding_rect()).copy()
@@ -109,12 +159,28 @@ mainscreen_background_moveDist = 80
 
 
 
+## whoever's talking
+from dialogues import dialogues
+dialogeOwner = "nept_waiting_1"
+dialogueBox1 = pygame.Surface([1900, 400], pygame.SRCALPHA)
+dialogueBox1.fill((0, 0, 0, 123))
+dialogueBox2 = pygame.Surface([300, 300], pygame.SRCALPHA)
+dialogueBox2.fill((0, 0, 0, 200))
+
+from neptunesdiag import neptunesdiag1
+neptunePFPs = []
+neptunePFPs.append(pygame.transform.scale(pygame.image.load("assets/Neptune/pfp_1.png").convert_alpha(), [300]*2))
 
 
 
 
 
+
+
+currentFrame = 0
 while True:
+
+	currentFrame += 1
 
 	for event in pygame.event.get():
 
@@ -122,15 +188,18 @@ while True:
 			quit()
 
 
+
 		if gamestate == 0:
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_start):
+					dialogeOwner = None
 					gamestate = 2
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_quit):
 					quit()
+
 
 
 		elif gamestate == 1:
@@ -143,12 +212,24 @@ while True:
 				gamestate = 0
 
 
+
 		elif gamestate == 2:
 
-			if event.type == pygame.KEYDOWN:
+			if dialogeOwner == None:
 
-				if event.key == pygame.K_ESCAPE:
-					gamestate = 0
+				if event.type == pygame.KEYDOWN:
+
+					if event.key == pygame.K_ESCAPE:
+						gamestate = 0
+
+
+			else:
+
+				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+					if dialogeOwner in ["nept_1_3"]:
+						dialogeOwner = None
+					else:
+						dialogeOwner = list(dialogues.keys())[findIndex(dialogeOwner, list(dialogues.keys()))+1]
 
 
 
@@ -171,6 +252,7 @@ while True:
 
 	elif gamestate == 2:
 
+		# background
 		wherewant = mainscreen_background_maxUpped
 		whereare = mainscreen_background_upped*mainscreen_background_moveDist
 
@@ -187,6 +269,29 @@ while True:
 		# make sure background back to where it supposed to be
 		if mainscreen_background_upped == 0 and mainscreen_background_rect.bottom != 1081:
 			mainscreen_background_rect.bottom = 1081
+		# /background
+
+
+		# grillcolor
+		if (currentFrame)%300 == 0:
+			for s in hotspots:
+				directionChange = random.randint(-1, 1)
+				if s[4] == 0 and directionChange == -1:
+					s[4] = 7
+				elif s[4] == 7 and directionChange == 1:
+					s[4] == 0
+				else:
+					s[4] += directionChange
+				ms = [d*s[5] for d in directionmagnitudes[s[4]]]
+				for i in range(2):
+					if s[i] == 0 and ms[i] == -1:
+						s[i] = [139, 89][i]
+					elif s[i] >= [139, 89][i] and ms[i] == 1:
+						s[i] = 0
+					else:
+						s[i] += ms[i]
+
+			grilltop = updateGrilltopColor()
 
 
 
@@ -238,6 +343,26 @@ while True:
 
 	if gamestate == 2:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
+		screen.blit(grilltop, grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969]))
+
+		if dialogeOwner != None:
+
+			if dialogeOwner in neptunesdiag1:
+				speaker = neptunePFPs
+				speachfont = fonts["neptunesdiag1"]
+				pfp = 0
+			else:
+				speaker = None
+				dialogeOwner = None
+
+			if speaker != None:
+			
+				screen.blit(dialogueBox1, dialogueBox1.get_rect(center=[1920/2, 1080-(200+10)]))
+				screen.blit(dialogueBox2, dialogueBox2.get_rect(center=[(10+50+150), 1080-(150+10+50)]))
+				screen.blit(speaker[pfp], speaker[pfp].get_rect(center=[(10+50+150), 1080-(150+10+50)]))
+
+				speach = speachfont.render(dialogues[dialogeOwner], True, "blue")
+				screen.blit(speach, [410, 720])
 
 
 
