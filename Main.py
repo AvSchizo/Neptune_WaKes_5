@@ -132,7 +132,7 @@ hotspots = [
 	# x, y, heat, distance divisor, direction, movespeed
 ]
 for i in range(30):
-	hotspots.append([random.randint(0, 139), random.randint(0, 89), 10, 2, random.randint(0, 7), 2])
+	hotspots.append([random.randint(0, 139), random.randint(0, 89), 10, 3, random.randint(0, 7), 5])
 directionmagnitudes = [
 	[1, 0],
 	[1, 1],
@@ -156,6 +156,23 @@ if False:
 mainscreen_background_upped = 0
 mainscreen_background_maxUpped = 1760
 mainscreen_background_moveDist = 80
+
+
+class switchClass():
+
+	def __init__(self):
+		self.on = False
+
+		onorg = pygame.image.load("assets/lightswitch_on.png").convert_alpha()
+		offorg = pygame.image.load("assets/lightswitch_off.png").convert_alpha()
+		self.surfs = {
+			True: onorg.subsurface(onorg.get_bounding_rect()).copy(),
+			False: offorg.subsurface(offorg.get_bounding_rect()).copy(),
+		}
+
+	def draw(self, scrn):
+		scrn.blit(self.surfs[self.on], self.surfs[self.on].get_rect(center=[mainscreen_background_rect.left+175, mainscreen_background_rect.top+200]))
+lightswitch = switchClass()
 
 
 
@@ -273,7 +290,7 @@ while True:
 
 
 		# grillcolor
-		if (currentFrame)%300 == 0:
+		if (currentFrame)%30 == 0:
 			for s in hotspots:
 				directionChange = random.randint(-1, 1)
 				if s[4] == 0 and directionChange == -1:
@@ -284,9 +301,9 @@ while True:
 					s[4] += directionChange
 				ms = [d*s[5] for d in directionmagnitudes[s[4]]]
 				for i in range(2):
-					if s[i] == 0 and ms[i] == -1:
+					if s[i] <= 0 and ms[i] < 0:
 						s[i] = [139, 89][i]
-					elif s[i] >= [139, 89][i] and ms[i] == 1:
+					elif s[i] >= [139, 89][i] and ms[i] > 0:
 						s[i] = 0
 					else:
 						s[i] += ms[i]
@@ -344,6 +361,7 @@ while True:
 	if gamestate == 2:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 		screen.blit(grilltop, grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969]))
+		lightswitch.draw(screen)
 
 		if dialogeOwner != None:
 
