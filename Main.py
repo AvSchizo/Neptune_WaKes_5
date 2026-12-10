@@ -12,6 +12,7 @@ from math import pi, degrees, radians, atan, sin, cos, sqrt, ceil
 
 
 from pointOnButton import pointOnButton
+from pointOnRect import pointOnRect
 
 
 
@@ -35,10 +36,18 @@ def findIndex(item, l):
 
 
 from grilltopColors import grilltopColors
-def updateGrilltopColor():
-	top = pygame.Surface([140, 90], pygame.SRCALPHA)
-	for x in range(140):
-		for y in range(90):
+def updateGrilltopColor(level=None):
+
+	if level == None:
+		top = pygame.Surface([140, 90], pygame.SRCALPHA)
+	else:
+		top = pygame.transform.scale(grilltop, [140, 90])
+
+	for i, y in enumerate(range(90)):
+		if level != None:
+			y = level
+
+		for x in range(140):
 
 
 			distances = []
@@ -49,8 +58,11 @@ def updateGrilltopColor():
 				distances.append(max(0, min(30, s[2]-int(sqrt(dx**2+dy**2)/s[3]) )))
 			avheat = max(0, min(30, int(sum(distances)) ))
 			top.set_at([x, y], grilltopColors[avheat])
-	top = pygame.transform.scale(top, [1400, 900])
-	return top
+
+		if i > 0 and level != None:
+			return pygame.transform.scale(top, [1400, 900])
+		
+	return pygame.transform.scale(top, [1400, 900])
 
 
 
@@ -127,12 +139,14 @@ firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return",
 
 
 # main screen stuff
+grillpower = 10
+
 ## grid size is [0-139, 0-89]
 hotspots = [
 	# x, y, heat, distance divisor, direction, movespeed
 ]
-for i in range(30):
-	hotspots.append([random.randint(0, 139), random.randint(0, 89), 10, 3, random.randint(0, 7), 5])
+for i in range(40):
+	hotspots.append([random.randint(0, 139), random.randint(0, 89), 5, 1, random.randint(0, 7), 10])
 directionmagnitudes = [
 	[1, 0],
 	[1, 1],
@@ -143,7 +157,12 @@ directionmagnitudes = [
 	[0, -1],
 	[1, -1]
 ]
-grilltop = updateGrilltopColor()
+def resetGrilltop(al=150):
+	top = pygame.Surface([140, 90], pygame.SRCALPHA)
+	top.fill([0, 0, 0, al])
+	return pygame.transform.scale(top, [1400, 900])
+grilltopUpdateProg = None
+grilltop = resetGrilltop()
 
 mainscreen_background_original = pygame.image.load("assets/backgrounds/NWK5_background_2(1).png").convert_alpha()
 msbgoScale = 1#screen.get_width()/mainscreen_background_original.get_width()
@@ -158,6 +177,19 @@ mainscreen_background_maxUpped = 1760
 mainscreen_background_moveDist = 80
 
 
+class clickbarClass():
+
+	def __init__(self):
+		self.surf = pygame.image.load("assets/clickbar.png").convert_alpha()
+
+	def getRect(self):
+		return self.surf.get_rect(topleft=[mainscreen_background_rect.left+63, mainscreen_background_rect.top+809])
+
+	def draw(self, scrn):
+		scrn.blit(self.surf, self.getRect())
+clickbar = clickbarClass()
+
+
 class switchClass():
 
 	def __init__(self):
@@ -170,8 +202,11 @@ class switchClass():
 			False: offorg.subsurface(offorg.get_bounding_rect()).copy(),
 		}
 
+	def getRect(self):
+		return self.surfs[self.on].get_rect(center=[mainscreen_background_rect.left+175, mainscreen_background_rect.top+200])
+
 	def draw(self, scrn):
-		scrn.blit(self.surfs[self.on], self.surfs[self.on].get_rect(center=[mainscreen_background_rect.left+175, mainscreen_background_rect.top+200]))
+		scrn.blit(self.surfs[self.on], self.getRect())
 lightswitch = switchClass()
 
 
@@ -195,6 +230,7 @@ neptunePFPs.append(pygame.transform.scale(pygame.image.load("assets/Neptune/pfp_
 
 
 currentFrame = 0
+gtTurnedon = 0
 while True:
 
 	currentFrame += 1
@@ -239,6 +275,17 @@ while True:
 					if event.key == pygame.K_ESCAPE:
 						gamestate = 0
 
+				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+					if pointOnRect(pygame.mouse.get_pos(), lightswitch.getRect()):
+						if lightswitch.on:
+							lightswitch.on = False
+							grilltop = resetGrilltop()
+							grilltopUpdateProg = None
+						else:
+							lightswitch.on = True
+							gtTurnedon = currentFrame
+
 
 			else:
 
@@ -256,6 +303,7 @@ while True:
 	# brain
 	mousePos = pygame.mouse.get_pos()
 	keysPressed = pygame.key.get_pressed()
+	buttonsPressed = pygame.mouse.get_pressed()
 
 
 	if gamestate == 0:
@@ -290,8 +338,13 @@ while True:
 
 
 		# grillcolor
-		if (currentFrame)%30 == 0:
+		if lightswitch.on and (currentFrame-gtTurnedon)%90 == 0: # don't go lower than %90
 			for s in hotspots:
+
+				s[2] = max(0, min(30, int(grillpower*2.5) + random.randint(-1, 1) ))
+
+				s[3] = 1/s[2]*25
+
 				directionChange = random.randint(-1, 1)
 				if s[4] == 0 and directionChange == -1:
 					s[4] = 7
@@ -308,7 +361,24 @@ while True:
 					else:
 						s[i] += ms[i]
 
-			grilltop = updateGrilltopColor()
+			grilltopUpdateProg = 0
+
+		if lightswitch.on:
+			if grilltopUpdateProg != None:
+				grilltop = updateGrilltopColor(grilltopUpdateProg)
+				if grilltopUpdateProg == 139:
+					grilltopUpdateProg = None
+				else:
+					grilltopUpdateProg += 1
+		else:
+			grilltop = resetGrilltop()
+			grilltopUpdateProg = None
+		# /grillcolor
+
+
+		# dial changing
+		if buttonsPressed[0] and pointOnRect(mousePos, clickbar.getRect()):
+			grillpower = int((mousePos[0]-92)/140)+1
 
 
 
@@ -361,7 +431,9 @@ while True:
 	if gamestate == 2:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 		screen.blit(grilltop, grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969]))
+		clickbar.draw(screen)
 		lightswitch.draw(screen)
+		screen.blit(fonts["firstScreen_continue"].render(str(grillpower), True, "red"), [0, 0])
 
 		if dialogeOwner != None:
 
