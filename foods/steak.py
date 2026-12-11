@@ -1,6 +1,6 @@
 from foods.a_Base import baseFoodClass
 
-stats = {}
+stats = {"timescaling": 1.25}
 
 class foodClass(baseFoodClass):
 

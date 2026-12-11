@@ -22,16 +22,14 @@ foods = {}
 ## steak
 from foods.steak import foodClass
 foods["steak"] = foodClass
+food1 = foods["steak"]()
 
 
 
 
 
 
-def findIndex(item, l):
-	for i, e in enumerate(l):
-		if item == e:
-			return i
+from findIndex import findIndex
 
 
 
@@ -87,6 +85,7 @@ fonts = {
 	"firstScreen_continue": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"neptunesdiag1": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
+	"mainScreen_elevenOmeter": pygame.font.Font("assets/fonts/Roboto-Italic-VariableFont_wdth,wght.ttf", 60),
 }
 
 
@@ -227,6 +226,7 @@ neptunePFPs.append(pygame.transform.scale(pygame.image.load("assets/Neptune/pfp_
 
 
 
+
 currentFrame = 0
 gtTurnedon = 0
 while True:
@@ -251,10 +251,11 @@ while True:
 					foodpoisMeter = 0
 					timeMeter = 500
 					foodList = []
-					grillpower = 5
+					grillpower = 1
 					grilltopUpdateProg = None
 					grilltop = resetGrilltop()
-					lightswitch.on = False
+					lightswitch.on = True
+					gtTurnedon = currentFrame
 
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
@@ -346,7 +347,7 @@ while True:
 
 
 		# grillcolor
-		if lightswitch.on and (currentFrame-gtTurnedon)%90 == 0: # don't go lower than %90
+		if lightswitch.on and (currentFrame-gtTurnedon)%180 == 0: # don't go lower than %90
 			for s in hotspots:
 
 				s[2] = max(0, min(30, int(grillpower*2) + random.randint(-1, 1) ))
@@ -385,11 +386,11 @@ while True:
 
 
 		# dial changing
-		if elevenMeter > 0 and dialOn11:
+		if elevenMeter > 0 and dialOn11 and lightswitch.on:
 			elevenMeter -= 1
-		if elevenMeter <= 0:
-			grillpower = 10
-			dialOn11 = False
+			if elevenMeter <= 0:
+				grillpower = 10
+				dialOn11 = False
 		if buttonsPressed[0] and pointOnRect(mousePos, clickbar.getRect()):
 
 			if mousePos[0] <= 1490:
@@ -399,6 +400,11 @@ while True:
 			elif mousePos[0] >= 1625 and mousePos[0] <= 1800 and elevenMeter >= 60*(20):
 				grillpower = 12
 				dialOn11 = True
+
+
+
+		# foods
+		food1.update(grilltop)
 
 
 
@@ -457,7 +463,10 @@ while True:
 			cbdR = (grillpower-1)*140+92+60
 		screen.blit(clickbarDial, clickbarDial.get_rect(center=[ cbdR , clickbar.getRect().center[1]]))
 		lightswitch.draw(screen)
-		screen.blit(fonts["firstScreen_continue"].render(str(elevenMeter), True, "red"), [0, 0])
+		elevenOmeter = fonts["mainScreen_elevenOmeter"].render(str(elevenMeter), True, "salmon")
+		screen.blit(elevenOmeter, elevenOmeter.get_rect(center=[1790, mainscreen_background_rect.top+355]))
+
+		food1.draw(screen, [53+food1.stats["collisionRect"].x, mainscreen_background_rect.bottom-969+food1.stats["collisionRect"].y])
 
 		if dialogeOwner != None:
 
