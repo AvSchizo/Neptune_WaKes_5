@@ -139,7 +139,6 @@ firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return",
 
 
 # main screen stuff
-grillpower = 10
 
 ## grid size is [0-139, 0-89]
 hotspots = [
@@ -161,8 +160,6 @@ def resetGrilltop(al=150):
 	top = pygame.Surface([140, 90], pygame.SRCALPHA)
 	top.fill([0, 0, 0, al])
 	return pygame.transform.scale(top, [1400, 900])
-grilltopUpdateProg = None
-grilltop = resetGrilltop()
 
 mainscreen_background_original = pygame.image.load("assets/backgrounds/NWK5_background_2(1).png").convert_alpha()
 msbgoScale = 1#screen.get_width()/mainscreen_background_original.get_width()
@@ -174,7 +171,7 @@ if False:
 
 mainscreen_background_upped = 0
 mainscreen_background_maxUpped = 1760
-mainscreen_background_moveDist = 80
+mainscreen_background_moveDist = 100
 
 
 class clickbarClass():
@@ -188,6 +185,7 @@ class clickbarClass():
 	def draw(self, scrn):
 		scrn.blit(self.surf, self.getRect())
 clickbar = clickbarClass()
+clickbarDial = pygame.image.load("assets/clickbarDial.png").convert_alpha()
 
 
 class switchClass():
@@ -246,8 +244,18 @@ while True:
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_start):
-					dialogeOwner = None
 					gamestate = 2
+					dialogeOwner = None
+					dialOn11 = False
+					elevenMeter = 60*20
+					foodpoisMeter = 0
+					timeMeter = 500
+					foodList = []
+					grillpower = 5
+					grilltopUpdateProg = None
+					grilltop = resetGrilltop()
+					lightswitch.on = False
+
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_quit):
@@ -341,7 +349,7 @@ while True:
 		if lightswitch.on and (currentFrame-gtTurnedon)%90 == 0: # don't go lower than %90
 			for s in hotspots:
 
-				s[2] = max(0, min(30, int(grillpower*2.5) + random.randint(-1, 1) ))
+				s[2] = max(0, min(30, int(grillpower*2) + random.randint(-1, 1) ))
 
 				s[3] = 1/s[2]*25
 
@@ -377,9 +385,20 @@ while True:
 
 
 		# dial changing
+		if elevenMeter > 0 and dialOn11:
+			elevenMeter -= 1
+		if elevenMeter <= 0:
+			grillpower = 10
+			dialOn11 = False
 		if buttonsPressed[0] and pointOnRect(mousePos, clickbar.getRect()):
-			grillpower = int((mousePos[0]-92)/140)+1
 
+			if mousePos[0] <= 1490:
+				grillpower = int((mousePos[0]-92)/140)+1
+				dialOn11 = False
+
+			elif mousePos[0] >= 1625 and mousePos[0] <= 1800 and elevenMeter >= 60*(20):
+				grillpower = 12
+				dialOn11 = True
 
 
 
@@ -432,8 +451,13 @@ while True:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 		screen.blit(grilltop, grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969]))
 		clickbar.draw(screen)
+		if dialOn11:
+			cbdR = 1700
+		else:
+			cbdR = (grillpower-1)*140+92+60
+		screen.blit(clickbarDial, clickbarDial.get_rect(center=[ cbdR , clickbar.getRect().center[1]]))
 		lightswitch.draw(screen)
-		screen.blit(fonts["firstScreen_continue"].render(str(grillpower), True, "red"), [0, 0])
+		screen.blit(fonts["firstScreen_continue"].render(str(elevenMeter), True, "red"), [0, 0])
 
 		if dialogeOwner != None:
 

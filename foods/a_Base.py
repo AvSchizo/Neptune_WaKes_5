@@ -1,3 +1,5 @@
+import pygame
+
 class baseFoodClass():
 
 	def __init__(self, diffStats={"timescaling": 1.25,}):
@@ -32,6 +34,8 @@ class baseFoodClass():
 			],
 
 			"badfoodPenalty": 1/2,
+
+			"collisionRect": pygame.rect([100, 100]),
 
 		}
 
