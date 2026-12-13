@@ -22,7 +22,6 @@ foods = {}
 ## steak
 from foods.steak import foodClass
 foods["steak"] = foodClass
-food1 = foods["steak"]()
 
 
 
@@ -86,6 +85,7 @@ fonts = {
 	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"neptunesdiag1": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"mainScreen_elevenOmeter": pygame.font.Font("assets/fonts/Roboto-Italic-VariableFont_wdth,wght.ttf", 60),
+	"mainScreen_quitting": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 40),
 }
 
 
@@ -100,6 +100,8 @@ fps_num = fonts["firstScreen_continue"].render(str(0), True, "white")
 
 
 # main menu stuff
+maxQuitProgress = 60
+
 mainmenu_background = pygame.transform.scale(pygame.image.load("assets/backgrounds/MainMenu.jpg").convert_alpha(), [800*2.4, 533*2.4])
 
 mainmenu_title = fonts["mainmenu_title"].render("Neptune WaKes 5", True, "blue")
@@ -228,7 +230,6 @@ neptunePFPs.append(pygame.transform.scale(pygame.image.load("assets/Neptune/pfp_
 
 
 currentFrame = 0
-gtTurnedon = 0
 while True:
 
 	currentFrame += 1
@@ -245,16 +246,24 @@ while True:
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_start):
 					gamestate = 2
+					quittingProgress = 0
 					dialogeOwner = None
 					dialOn11 = False
 					elevenMeter = 60*20
 					foodpoisMeter = 0
 					timeMeter = 500
+					foodSelectorEnabled = False
+					foodHolding = None
 					foodList = []
-					grillpower = 1
+					foodID = 0
+					for i in range(2):
+						foodList.append(foods["steak"](foodID))
+						foodID += 1
+					grillpower = 5
 					grilltopUpdateProg = None
 					grilltop = resetGrilltop()
-					lightswitch.on = True
+					grilltopRect = grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969])
+					lightswitch.on = False
 					gtTurnedon = currentFrame
 
 
@@ -281,8 +290,7 @@ while True:
 
 				if event.type == pygame.KEYDOWN:
 
-					if event.key == pygame.K_ESCAPE:
-						gamestate = 0
+					pass
 
 				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
@@ -295,6 +303,28 @@ while True:
 							lightswitch.on = True
 							gtTurnedon = currentFrame
 
+					if foodSelectorEnabled:
+
+						if foodHolding == None:
+							foodDowns = 0
+							for i, f in enumerate(foodList):
+								if f.onGrill == -1:
+									rect = f.getSlideRect(mainscreen_background_rect, foodDowns)
+									foodDowns += rect.height + 10
+								else:
+									rect = f.getGrillRect([grilltop, grilltopRect])
+								if pointOnRect(mousePos, rect):
+									foodHolding = i
+									foodList[i].setGrabbed()
+									break
+
+						else:
+							if foodList[foodHolding].placeable == 1:
+								foodList[foodHolding].placin([grilltop, grilltopRect])
+								foodHolding = None
+
+
+
 
 			else:
 
@@ -303,6 +333,9 @@ while True:
 						dialogeOwner = None
 					else:
 						dialogeOwner = list(dialogues.keys())[findIndex(dialogeOwner, list(dialogues.keys()))+1]
+
+
+
 
 
 
@@ -326,15 +359,32 @@ while True:
 
 	elif gamestate == 2:
 
+		if keysPressed[pygame.K_ESCAPE]:
+			quittingProgress += 1
+		else:
+			quittingProgress = 0
+		if quittingProgress >= (maxQuitProgress):
+			gamestate = 0
+			continue
+
+		if keysPressed[pygame.K_TAB]:
+			foodSelectorEnabled = True
+		else:
+			foodSelectorEnabled = False
+			if foodHolding != None:
+				foodList[foodHolding].grabbed = False
+			foodHolding = None
+
 		# background
 		wherewant = mainscreen_background_maxUpped
 		whereare = mainscreen_background_upped*mainscreen_background_moveDist
 
-		if wherewant-whereare > mainscreen_background_moveDist and keysPressed[pygame.K_SPACE]:
-			mainscreen_background_rect.bottom += mainscreen_background_moveDist
-			mainscreen_background_upped += 1
-		elif wherewant-(mainscreen_background_rect.bottom-1081) > 0 and keysPressed[pygame.K_SPACE]:
-			mainscreen_background_rect.bottom += wherewant-whereare
+		if keysPressed[pygame.K_SPACE] and foodHolding == None:
+			if wherewant-whereare > mainscreen_background_moveDist and keysPressed[pygame.K_SPACE]:
+				mainscreen_background_rect.bottom += mainscreen_background_moveDist
+				mainscreen_background_upped += 1
+			elif wherewant-(mainscreen_background_rect.bottom-1081) > 0 and keysPressed[pygame.K_SPACE]:
+				mainscreen_background_rect.bottom += wherewant-whereare
 
 		if mainscreen_background_upped > 0 and not keysPressed[pygame.K_SPACE]:
 			mainscreen_background_rect.bottom -= mainscreen_background_moveDist
@@ -382,6 +432,8 @@ while True:
 		else:
 			grilltop = resetGrilltop()
 			grilltopUpdateProg = None
+
+		grilltopRect = grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969])
 		# /grillcolor
 
 
@@ -404,7 +456,8 @@ while True:
 
 
 		# foods
-		food1.update(grilltop)
+		for i, f in enumerate(foodList):
+			f.update([grilltop, grilltopRect], mousePos, foodList, dialOn11)
 
 
 
@@ -455,7 +508,7 @@ while True:
 
 	if gamestate == 2:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
-		screen.blit(grilltop, grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969]))
+		screen.blit(grilltop, grilltopRect)
 		clickbar.draw(screen)
 		if dialOn11:
 			cbdR = 1700
@@ -466,7 +519,15 @@ while True:
 		elevenOmeter = fonts["mainScreen_elevenOmeter"].render(str(elevenMeter), True, "salmon")
 		screen.blit(elevenOmeter, elevenOmeter.get_rect(center=[1790, mainscreen_background_rect.top+355]))
 
-		food1.draw(screen, [53+food1.stats["collisionRect"].x, mainscreen_background_rect.bottom-969+food1.stats["collisionRect"].y])
+
+		if quittingProgress > 0:
+			screen.blit(fonts["mainScreen_quitting"].render(f"QUITTING {round(quittingProgress/maxQuitProgress*100)}%", True, "cyan"), [0]*2)
+
+
+		foodlistDowns = 0
+		for i, f in enumerate(foodList):
+			foodlistDowns += f.draw(screen, mousePos, mainscreen_background_rect, foodlistDowns, foodSelectorEnabled, [grilltop, grilltopRect]) + 10
+
 
 		if dialogeOwner != None:
 
