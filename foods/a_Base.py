@@ -211,10 +211,10 @@ class baseFoodClass():
 			timepen = 1
 		else:
 			timepen = self.stats["timePenalty"]
-		print(f"timdiff: {self.time-self.stats['desiredTime']}")
-		print(f"food: {badfood*self.stats["badfoodPenalty"]}")
-		print(f"sub: {self.time-self.stats['desiredTime']+badfood*self.stats["badfoodPenalty"]}")
-		print(f"total: {round(badtime*timepen)}")
+		# print(f"timdiff: {self.time-self.stats['desiredTime']}")
+		# print(f"food: {badfood*self.stats["badfoodPenalty"]}")
+		# print(f"sub: {self.time-self.stats['desiredTime']+badfood*self.stats["badfoodPenalty"]}")
+		# print(f"total: {round(badtime*timepen)}")
 
 		return [
 			badfood,

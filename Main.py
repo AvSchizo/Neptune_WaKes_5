@@ -148,6 +148,9 @@ maxPoison = 5000000
 maxTime = 10000
 maxHunger = 5000
 
+foodInfoScale = 1
+foodInfoSurf = pygame.transform.scale(pygame.image.load("assets/foodinfo.png").convert_alpha(), [s*foodInfoScale for s in [600, 500]])
+
 ## grid size is [0-139, 0-89]
 hotspots = [
 	# x, y, heat, distance divisor, direction, movespeed
@@ -618,15 +621,25 @@ while True:
 			ttCol = "chartreuse"
 		screen.blit(fonts["mainScreen_time"].render(f"TIME: {ttPer}%", True, ttCol), [400, mainscreen_background_rect.top+200])
 
-
-		if quittingProgress > 0:
-			screen.blit(fonts["mainScreen_quitting"].render(f"QUITTING {round(quittingProgress/maxQuitProgress*100)}%", True, "cyan"), [0]*2)
-
-
 		foodlistDowns = 0
 		for i, f in enumerate(foodList):
 			foodlistDowns += f.draw(screen, mousePos, mainscreen_background_rect, foodlistDowns, foodSelectorEnabled, [grilltop, grilltopRect]) + 10
 
+
+		foodlistDowns = 0
+		if foodSelectorEnabled:
+			for i, f in enumerate(foodList):
+				if f.onGrill == -1:
+					rect = f.getSlideRect(mainscreen_background_rect, foodlistDowns)
+					foodlistDowns += rect.height + 10
+				elif f.onGrill == 0:
+					rect = f.getGrillRect([grilltop, grilltopRect])
+				if pointOnRect(mousePos, rect):
+					screen.blit(foodInfoSurf, foodInfoSurf.get_rect(midbottom=mousePos))
+
+
+		if quittingProgress > 0:
+			screen.blit(fonts["mainScreen_quitting"].render(f"QUITTING {round(quittingProgress/maxQuitProgress*100)}%", True, "cyan"), [0]*2)
 
 		if dialogeOwner != None:
 
