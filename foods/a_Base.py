@@ -49,7 +49,7 @@ class baseFoodClass():
 			"timePenalty": 1,
 
 			# the grilltopColors index for desired color
-			"color": (0, 0, 0),
+			"color": (178, 76, 0),
 			"cookScale": 1/1,
 
 			# progress increase by max(cooktime-colorDiff, 0)*cookScale
@@ -259,4 +259,4 @@ class baseFoodClass():
 		if self.onGrill == -1:
 			return self.bigImg.get_height()
 		else:
-			return 0
+			return -10

@@ -148,7 +148,7 @@ maxPoison = 5000000
 maxTime = 10000
 maxHunger = 5000
 
-foodInfoScale = 1
+foodInfoScale = 1/3
 foodInfoSurf = pygame.transform.scale(pygame.image.load("assets/foodinfo.png").convert_alpha(), [s*foodInfoScale for s in [600, 500]])
 
 ## grid size is [0-139, 0-89]
@@ -285,7 +285,7 @@ while True:
 			foodHolding = None
 			foodList = []
 			foodID = 0
-			for i in range(2):
+			for i in range(10):
 				foodList.append(foods["steak"](foodID))
 				foodID += 1
 			grillpower = 5
@@ -513,6 +513,12 @@ while True:
 		# foods
 		for i, f in enumerate(foodList):
 			f.update([grilltop, grilltopRect], mousePos, foodList, dialOn11)
+
+		if len(foodList) <= 8:
+			if dialOn11:
+				foodList.append(foods[random.choice(["steak"])])
+			else:
+				foodList.append(foods[random.choice(list(foods.keys()))])
 
 
 
