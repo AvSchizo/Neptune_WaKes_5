@@ -33,7 +33,7 @@ def findColorDist(daCol, col):
 
 class baseFoodClass():
 
-	def __init__(self, diffStats={"timescaling": 1.25,}):
+	def __init__(self, diffStats={"timescaling": 2,}):
 			
 		self.progress = 0
 		self.time = 0
@@ -43,7 +43,7 @@ class baseFoodClass():
 
 		self.stats = {
 
-			"maxProgress": 12000,
+			"maxProgress": 1000,
 
 			"cookPenalty": 1,
 			"timePenalty": 1,
@@ -57,19 +57,20 @@ class baseFoodClass():
 			"cooktime": 100,
 			"elvScale": 2,
 
-			"badfoodPenalty": 1/2,
+			"badfoodPenalty": 1/100,
 
 			"collisionRect": [100, 100],
 
 			"meterBuild": 100,
+			"hungerLessen": 100,
 
 		}
 
-		self.stats["desiredTime"] = self.stats["maxProgress"]/(self.stats["cooktime"]*self.stats["cookScale"])*diffStats["timescaling"]
-
-
 		for key in diffStats.keys():
 			self.stats[key] = diffStats[key]
+
+
+		self.stats["desiredTime"] = self.stats["maxProgress"]/(self.stats["cooktime"]*self.stats["cookScale"])*diffStats["timescaling"]
 
 
 		self.collisionRect = pygame.Surface(self.stats["collisionRect"]).get_rect()
@@ -143,9 +144,9 @@ class baseFoodClass():
 
 			if self.progress < self.stats["maxProgress"]:
 				if elvmeter:
-					elvAdd = 1
-				else:
 					elvAdd = self.stats["elvScale"]
+				else:
+					elvAdd = 1
 				self.progress += round(max(self.stats["cooktime"]-(findColorDist(self.overColor(grill[0]), self.stats["color"])), 0)*self.stats["cookScale"]*elvAdd)
 			if self.progress > self.stats["maxProgress"]:
 				self.progress = self.stats["maxProgress"]
@@ -210,11 +211,16 @@ class baseFoodClass():
 			timepen = 1
 		else:
 			timepen = self.stats["timePenalty"]
+		print(f"timdiff: {self.time-self.stats['desiredTime']}")
+		print(f"food: {badfood*self.stats["badfoodPenalty"]}")
+		print(f"sub: {self.time-self.stats['desiredTime']+badfood*self.stats["badfoodPenalty"]}")
+		print(f"total: {round(badtime*timepen)}")
 
 		return [
 			badfood,
 			round(badtime*timepen),
-			self.stats["meterBuild"]
+			self.stats["meterBuild"],
+			self.stats["hungerLessen"],
 		]
 
 

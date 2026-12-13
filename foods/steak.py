@@ -1,7 +1,7 @@
 from foods.a_Base import baseFoodClass
 
 stats = {
-	"timescaling": 1.25,
+	"timescaling": 2,
 	"biRef" : "steak.png",
 	"biScale" : 5/8,
 	"siScale" : 3/4,

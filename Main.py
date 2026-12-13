@@ -85,6 +85,8 @@ fonts = {
 	"firstScreen_quitText": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"neptunesdiag1": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 50),
 	"mainScreen_elevenOmeter": pygame.font.Font("assets/fonts/Roboto-Italic-VariableFont_wdth,wght.ttf", 60),
+	"mainScreen_foodpoison": pygame.font.Font("assets/fonts/Doto-VariableFont_ROND,wght.ttf", 60),
+	"mainScreen_time": pygame.font.Font("assets/fonts/Doto-VariableFont_ROND,wght.ttf", 60),
 	"mainScreen_quitting": pygame.font.Font("assets/fonts/LinuxLibertineCapitals-YOpa.ttf", 40),
 }
 
@@ -100,6 +102,8 @@ fps_num = fonts["firstScreen_continue"].render(str(0), True, "white")
 
 
 # main menu stuff
+restartGame = pygame.event.custom_type()
+
 maxQuitProgress = 60
 
 mainmenu_background = pygame.transform.scale(pygame.image.load("assets/backgrounds/MainMenu.jpg").convert_alpha(), [800*2.4, 533*2.4])
@@ -140,6 +144,9 @@ firstScreen_quitText = fonts["firstScreen_quitText"].render("press Q to return",
 
 
 # main screen stuff
+maxPoison = 5000000
+maxTime = 10000
+maxHunger = 5000
 
 ## grid size is [0-139, 0-89]
 hotspots = [
@@ -225,6 +232,27 @@ neptunePFPs.append(pygame.transform.scale(pygame.image.load("assets/Neptune/pfp_
 
 
 
+# fadeout
+fadeoutSurf = pygame.Surface([1920, 1080], pygame.SRCALPHA)
+
+
+
+# lose screen
+## home
+from buttons.loseScreen_home import loseScreen_home
+loseScreen = loseScreen_home([screen.get_size()[0]/2+cos(radians(90+60))*mainmenu_buttonDist, 840-sin(radians(90+60))*mainmenu_buttonDist], fonts["mainmenu_start"])
+
+## restart
+from buttons.loseScreen_restart import loseScreen_restart
+loseScreen = loseScreen_home([screen.get_size()[0]/2, 840+mainmenu_buttonDist], fonts["mainmenu_start"])
+
+## quit
+from buttons.loseScreen_quit import loseScreen_quit
+loseScreen = loseScreen_home([screen.get_size()[0]/2+cos(radians(90-60))*mainmenu_buttonDist, 840-sin(radians(90-60))*mainmenu_buttonDist], fonts["mainmenu_start"])
+
+
+
+
 
 
 
@@ -241,30 +269,38 @@ while True:
 
 
 
+		if event.type == restartGame:
+			gamestate = 2
+			quittingProgress = 0
+			dialogeOwner = None
+			dialOn11 = False
+			elevenMeter = 60*20
+			foodpoisMeter = 0
+			timeMeter = 0
+			hunger = maxHunger
+			foodSelectorEnabled = False
+			foodHolding = None
+			foodList = []
+			foodID = 0
+			for i in range(2):
+				foodList.append(foods["steak"](foodID))
+				foodID += 1
+			grillpower = 5
+			grilltopUpdateProg = None
+			grilltop = resetGrilltop()
+			grilltopRect = grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969])
+			lightswitch.on = False
+			gtTurnedon = currentFrame
+			fadeoutAlpha3_1 = 10
+
+
+
 		if gamestate == 0:
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				if pointOnButton(event.pos, mainmenu_start):
-					gamestate = 2
-					quittingProgress = 0
-					dialogeOwner = None
-					dialOn11 = False
-					elevenMeter = 60*20
-					foodpoisMeter = 0
-					timeMeter = 500
-					foodSelectorEnabled = False
-					foodHolding = None
-					foodList = []
-					foodID = 0
-					for i in range(2):
-						foodList.append(foods["steak"](foodID))
-						foodID += 1
-					grillpower = 5
-					grilltopUpdateProg = None
-					grilltop = resetGrilltop()
-					grilltopRect = grilltop.get_rect(topleft=[53, mainscreen_background_rect.bottom-969])
-					lightswitch.on = False
-					gtTurnedon = currentFrame
+					pygame.event.post(pygame.event.Event(restartGame, {}))
+
 
 
 			if event.type == pygame.MOUSEBUTTONDOWN:
@@ -292,9 +328,9 @@ while True:
 
 					pass
 
-				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-
-					if pointOnRect(pygame.mouse.get_pos(), lightswitch.getRect()):
+				if event.type == pygame.MOUSEBUTTONDOWN:
+					
+					if pointOnRect(pygame.mouse.get_pos(), lightswitch.getRect()) and event.button == 1:
 						if lightswitch.on:
 							lightswitch.on = False
 							grilltop = resetGrilltop()
@@ -306,6 +342,7 @@ while True:
 					if foodSelectorEnabled:
 
 						if foodHolding == None:
+							foodSubmission = None
 							foodDowns = 0
 							for i, f in enumerate(foodList):
 								if f.onGrill == -1:
@@ -314,15 +351,30 @@ while True:
 								else:
 									rect = f.getGrillRect([grilltop, grilltopRect])
 								if pointOnRect(mousePos, rect):
-									foodHolding = i
-									foodList[i].setGrabbed()
-									break
+									if event.button == 1:
+										foodHolding = i
+										foodList[i].setGrabbed()
+										break
+									if event.button == 2:
+										if pygame.mouse.get_pressed()[2]:
+											# submitting!
+											dats = f.submit()
+											foodpoisMeter += dats[0]
+											timeMeter += dats[1]
+											if timeMeter < 0:
+												timeMeter = 0
+											elevenMeter += dats[2]
+											if elevenMeter > 1200:
+												elevenMeter = 1200
+											hunger -= dats[3]
+											foodSubmission = i
+							if foodSubmission != None:
+								foodList.pop(foodSubmission)
 
-						else:
+						elif event.button == 1:
 							if foodList[foodHolding].placeable == 1:
 								foodList[foodHolding].placin([grilltop, grilltopRect])
 								foodHolding = None
-
 
 
 
@@ -397,7 +449,7 @@ while True:
 
 
 		# grillcolor
-		if lightswitch.on and (currentFrame-gtTurnedon)%180 == 0: # don't go lower than %90
+		if lightswitch.on and (currentFrame-gtTurnedon)%300 == 0: # don't go lower than %90
 			for s in hotspots:
 
 				s[2] = max(0, min(30, int(grillpower*2) + random.randint(-1, 1) ))
@@ -461,6 +513,35 @@ while True:
 
 
 
+		if hunger <= 0:
+			# win
+			gamestate = 5
+		elif foodpoisMeter >= maxPoison or timeMeter >= maxTime:
+			# losing fadeout
+			gamestate = 3
+
+
+
+	# fadeout
+	elif gamestate == 3:
+		quittingProgress = 0
+		foodSelectorEnabled = False
+		if foodHolding != None:
+			foodList[foodHolding].grabbed = False
+		foodHolding = None
+		fadeoutAlpha3_1 += 5
+		if fadeoutAlpha3_1 > 255:
+			gamestate = 4
+
+
+
+	# lose screen
+	elif gamestate == 4:
+		pass
+
+
+
+
 
 
 
@@ -506,7 +587,7 @@ while True:
 
 
 
-	if gamestate == 2:
+	if gamestate in [2,3]:
 		screen.blit(mainscreen_background_surf, mainscreen_background_rect)
 		screen.blit(grilltop, grilltopRect)
 		clickbar.draw(screen)
@@ -518,6 +599,24 @@ while True:
 		lightswitch.draw(screen)
 		elevenOmeter = fonts["mainScreen_elevenOmeter"].render(str(elevenMeter), True, "salmon")
 		screen.blit(elevenOmeter, elevenOmeter.get_rect(center=[1790, mainscreen_background_rect.top+355]))
+
+		fptPer = round(foodpoisMeter/maxPoison*100)
+		if fptPer >= 90:
+			fptCol = "crimson"
+		elif fptPer >= 50:
+			fptCol = "darkgoldenrod1"
+		else:
+			fptCol = "chartreuse"
+		screen.blit(fonts["mainScreen_foodpoison"].render(f"FOOD: {fptPer}%", True, fptCol), [400, mainscreen_background_rect.top+100])
+
+		ttPer = round(timeMeter/maxTime*100)
+		if ttPer >= 90:
+			ttCol = "crimson"
+		elif ttPer >= 50:
+			ttCol = "darkgoldenrod1"
+		else:
+			ttCol = "chartreuse"
+		screen.blit(fonts["mainScreen_time"].render(f"TIME: {ttPer}%", True, ttCol), [400, mainscreen_background_rect.top+200])
 
 
 		if quittingProgress > 0:
@@ -547,6 +646,10 @@ while True:
 
 				speach = speachfont.render(dialogues[dialogeOwner], True, "blue")
 				screen.blit(speach, [410, 720])
+
+		if gamestate == 3:
+			fadeoutSurf.fill([0, 0, 0, fadeoutAlpha3_1])
+			screen.blit(fadeoutSurf, fadeoutSurf.get_rect())
 
 
 
